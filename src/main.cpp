@@ -186,11 +186,15 @@ int main() {
     // обработка текстового ввода в зависимости от страницы
     auto submitInput = [&] {
         switch (page) {
+            // создание новой доски через интерфейс
             case Page::Create:
+                // не позволяет создать доску с недопустимым названием
                 if (inputText.find_first_not_of(" \t\n\r\f\v") == std::string::npos) {
                     message = "Введите название доски.";
                 } else {
+                    // создание временного объекта и присваивание его текущей доске
                     board = ScrumBoard(inputText);
+                    // очищается путь к файлу предыдущей доски
                     boardPath.clear();
                     showMain("Создана доска «" + board.getName() + "».");
                 }

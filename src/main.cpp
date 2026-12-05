@@ -11,6 +11,7 @@
 
 namespace {
 
+// перечисление страниц, команды и статусы задач
 enum class Page {
     Main, Board, Create, Developer, Task, Load,
     AssignTask, AssignDeveloper, StatusTask, StatusValue
@@ -24,6 +25,7 @@ const std::vector<std::string> commands = {
 
 const std::vector<std::string> statuses = {"Assigned", "InProgress", "Blocked", "Done"};
 
+// формирование текста задач и разделов доски
 std::string taskLabel(const Task& task) {
     return "#" + std::to_string(task.id) + " " + task.title;
 }
@@ -56,6 +58,7 @@ std::vector<std::string> boardRows(const ScrumBoard& board) {
 
 }
 
+// начало main() и начальное состояние программы
 int main() {
     using namespace ftxui;
 
@@ -81,6 +84,7 @@ int main() {
     std::vector<int> ids;
     std::vector<SavedBoard> savedBoards;
 
+    // переключение экранов и формирование списков
     auto showList = [&](Page next, const std::string& title, std::vector<std::string> items) {
         page = next;
         tab = 0;
@@ -153,6 +157,7 @@ int main() {
         }
     };
 
+    // выполнение команд и обработка ввода
     auto runCommand = [&](int command) {
         mainSelection = selected;
         switch (command) {
@@ -178,6 +183,7 @@ int main() {
         }
     };
 
+    // обработка текстового ввода в зависимости от страницы
     auto submitInput = [&] {
         switch (page) {
             case Page::Create:
@@ -211,6 +217,7 @@ int main() {
         }
     };
 
+    // обработка выбора в меню и нажатия enter
     MenuOption menuOptions;
     menuOptions.focused_entry = &focused;
     menuOptions.on_enter = [&] {
@@ -250,6 +257,7 @@ int main() {
         }
     };
 
+    // создание и отрисовка компонентов ftxui
     auto menu = Menu(&choices, &selected, menuOptions);
     auto input = Input(&inputText, "");
     auto panels = Container::Tab({menu, input}, &tab);
@@ -281,6 +289,7 @@ int main() {
         return vbox(std::move(content)) | border;
     });
 
+    // обработка клавиатурных событий и навигации по меню
     view |= CatchEvent([&](Event event) {
         if (event == Event::Escape && page != Page::Main) {
             showMain();
@@ -322,6 +331,7 @@ int main() {
         }
         return false;
     });
+    // запуск главного цикла программы
     screen.Loop(view);
 #ifdef _WIN32
     SetConsoleOutputCP(outputCodePage);
